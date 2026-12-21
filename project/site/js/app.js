@@ -10,12 +10,18 @@
   const strings = window.RQ_STRINGS;
   const approvals = window.RQ_APPROVALS;
   const engine = window.RQ_ENGINE;
+  const terms = window.RQ_TERMS;
+  const situations = window.RQ_SITUATIONS;
+  const more = { terms, situations };
   const $ = (id) => document.getElementById(id);
 
   const state = {
     lang: startLanguage(),
+    situation: "",  // where the family is now, only if they pick one
     cancer: "",
     picks: {},      // marker id -> result id
+    terms: {},      // word id (terms.js) -> true
+    group: "",      // which kind of words is open; "" follows the situation
     ticks: {},      // question id -> true/false, only where the person changed it
     own: [],        // { id, text, on }
     ownCount: 0,
@@ -104,26 +110,98 @@
         el("button", { type: "button", id: "cancer-change", className: "plain", onclick: () => { state.cancer = ""; choosing = true; draw(); $("cancer").querySelector("button").focus({ preventScroll: true }); } }, t("cancerChange")))]));
   }
 
+  /* ---------- where the family is now ---------- */
+
+  const situationOf = () => situations.list.find((s) => s.id === state.situation) || null;
+
+  // Six big choices, or the chosen one with a few things that help now.
+  // Nothing here is guessed: the family picks it, and it lives in memory only.
+  function drawWhere() {
+    const item = situationOf();
+    if (!item) {
+      $("where").replaceChildren(el("div", { className: "tiles where-tiles" }, ...situations.list.map((s) =>
+        el("button", { type: "button", id: `where-${s.id}`, className: "tile", "aria-pressed": "false", onclick: () => { state.situation = s.id; state.group = ""; draw(); $("where-change").focus({ preventScroll: true }); } }, tr(s.name)))));
+      return;
+    }
+    const stages = item.guide.map((id) => window.RQ_GUIDE.stages.find((g) => g.id === id)).filter(Boolean);
+    const line = item.line || (stages[0] ? stages[0].line : null);
+    const now = item.now || (stages[0] ? stages[0].now : []);
+    // Cite what this box shows: its own points, or the family guide stage they come from.
+    const cited = item.now ? item.sources : stages[0].sources;
+    $("where").replaceChildren(
+      el("p", { className: "chosen" }, el("mark", {}, tr(item.name)),
+        el("button", { type: "button", id: "where-change", className: "plain", onclick: () => { state.situation = ""; state.group = ""; draw(); $("where").querySelector("button").focus({ preventScroll: true }); } }, t("cancerChange"))),
+      line ? el("p", { className: "kind" }, tr(line)) : null,
+      now.length ? el("div", { className: "now" }, el("h3", {}, t("whereNow")), el("ul", {}, ...now.map((n) => el("li", {}, tr(n))))) : null,
+      stages.length ? el("button", { type: "button", id: "where-guide", className: "plain", onclick: (e) => { guidePage.choose(stages[0].id); openPage("guide", e); } }, t("whereGuide")) : null,
+      shortSources(cited));
+  }
+
+  /* ---------- the words in the report ---------- */
+
   const plain = (text) => text.normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{M}\d]/gu, "");
 
-  // The words as small buttons to tap. The ones usual for this cancer come first.
+  // The words as small buttons to tap, by kind: gene tests, pathology, stains, scans,
+  // stage and treatment. Typing searches every kind at once.
   function drawMarkers() {
     const { often, others } = engine.orderMarkers(ref, state.cancer);
     const wanted = plain(state.word);
+    const item = situationOf();
+    const group = state.group || (item ? item.groups[0] : "genes");
     const fits = (marker) => !wanted || plain(`${marker.label} ${marker.aka}`).includes(wanted);
+    const termFits = (w) => !wanted || plain(`${w.name.en} ${w.name[state.lang]} ${w.aka}`).includes(wanted);
+    const termsIn = (id) => terms.list.filter((w) => w.group === id && termFits(w));
     const chip = (marker) => el("label", { className: state.picks[marker.id] ? "chip on" : "chip", title: marker.aka },
       el("input", { type: "checkbox", id: `m-${marker.id}`, checked: Boolean(state.picks[marker.id]), onchange: (e) => { clearWord(); pick(marker.id, e.target.checked ? "unsure" : null); } }),
       el("span", { lang: "en" }, marker.label));
+    const wordChip = (w) => el("label", { className: state.terms[w.id] ? "chip word on" : "chip word", title: w.aka },
+      el("input", { type: "checkbox", id: `term-${w.id}`, checked: Boolean(state.terms[w.id]), onchange: (e) => { clearWord(); pickTerm(w.id, e.target.checked); } }),
+      el("span", { lang: "en" }, w.name.en),
+      state.lang === "en" ? null : el("small", {}, w.name[state.lang]));
+    const tabs = el("div", { className: "kinds", role: "group", "aria-label": t("wordKinds") }, ...terms.groups.map((g) =>
+      el("button", { type: "button", id: `kind-${g.id}`, "aria-pressed": String(!wanted && g.id === group), onclick: () => { state.group = g.id; clearWord(); drawMarkers(); $(`kind-${g.id}`).focus(); } }, tr(g.name))));
     const parts = [];
-    for (const [title, list] of [[often.length ? t("markersOften") : "", often.filter(fits)], [often.length ? t("markersOthers") : "", others.filter(fits)]]) {
-      if (!list.length) continue;
+    const show = (title, list, make) => {
+      if (!list.length) return;
       if (title) parts.push(el("h3", {}, title));
-      parts.push(el("div", { className: "chips" }, ...list.map(chip)));
+      parts.push(el("div", { className: "chips" }, ...list.map(make)));
+    };
+    if (wanted || group === "genes") {
+      for (const [title, list] of [[often.length ? t("markersOften") : "", often.filter(fits)], [often.length ? t("markersOthers") : "", others.filter(fits)]]) show(wanted && !title ? tr(terms.groups[0].name) : title, list, chip);
+      show(t("wordsTest"), termsIn("genes"), wordChip);
     }
+    for (const g of terms.groups) if (g.id !== "genes" && (wanted || g.id === group)) show(wanted ? tr(g.name) : "", termsIn(g.id), wordChip);
     if (!parts.length) parts.push(el("p", {}, put(t("wordNone"), { w: state.word.trim() })),
       el("button", { type: "button", id: "word-ask", className: "plain", onclick: () => { addOwn(put(t("wordQuestion"), { w: state.word.trim() })); $("said").textContent = t("wordAdded"); clearWord(); draw(); $("find-word").focus(); } }, t("wordAsk")));
-    $("markers").replaceChildren(...parts);
-    $("picked").replaceChildren(...ref.markers.filter((k) => state.picks[k.id]).map(drawPicked));
+    $("markers").replaceChildren(tabs, ...parts);
+    $("picked").replaceChildren(...ref.markers.filter((k) => state.picks[k.id]).map(drawPicked), ...terms.list.filter((w) => state.terms[w.id]).map(drawTerm));
+  }
+
+  // Sources of a word: pages of the NCI dictionary by name, then the other sources.
+  function termSources(w) {
+    const line = el("p", { className: "src" }, `${t("sources")}: `);
+    if (w.nci.length) {
+      line.append(`${ref.sources.nciDict.publisher}, `, sourceLink("nciDict"), " (");
+      w.nci.forEach((slug, i) => line.append(i ? ", " : "", el("a", { href: terms.dictionary + slug, target: "_blank", rel: "noopener noreferrer", title: t("openNew"), lang: "en" }, slug.replaceAll("-", " "))));
+      line.append(")");
+    }
+    byPublisher(w.sources).forEach(([publisher, list], i) => {
+      line.append(w.nci.length || i ? "; " : "", `${publisher}, `);
+      list.forEach((id, j) => line.append(j ? "; " : "", sourceLink(id)));
+    });
+    return line;
+  }
+
+  // One card for each chosen word: what it means, what it cannot tell on its own, and why it matters.
+  function drawTerm(w) {
+    return el("section", { className: "card term" },
+      el("h3", {}, el("span", { lang: "en" }, w.name.en), state.lang === "en" ? null : el("small", {}, w.name[state.lang])),
+      el("p", {}, tr(w.plain)),
+      el("p", {}, el("b", {}, `${t("termAlone")}: `), tr(w.alone)),
+      el("p", {}, el("b", {}, `${t("termWhy")}: `), tr(w.why)),
+      termSources(w),
+      el("p", { className: "src" }, put(t("termChecked"), { date: longDate(terms.checked) })),
+      el("button", { type: "button", id: `term-off-${w.id}`, className: "plain", onclick: () => { pickTerm(w.id, false); $("find-word").focus(); } }, t("ownRemove")));
   }
 
   const clearWord = () => { state.word = ""; $("find-word").value = ""; };
@@ -284,10 +362,15 @@
 
   // One entry per section, used by the screen, the printed page and the copied text.
   function sections() {
-    const built = engine.buildQuestions(ref, state);
-    const list = [{ id: "first", title: t("firstTitle"), mark: true, questions: built.first }];
+    const built = engine.buildQuestions(ref, state, more);
+    const list = [];
+    if (built.situation) list.push({ id: "situation", title: tr(built.situation.item.name), mark: true, questions: built.situation.questions });
+    if (built.first.length || !built.situation) list.push({ id: "first", title: t(built.situation ? "genesFirstTitle" : "firstTitle"), mark: !built.situation, questions: built.first });
     for (const g of built.groups) {
       list.push({ id: g.marker.id, title: g.marker.label, detail: tr(g.label), questions: g.questions, aside: g.questions.length ? "" : t("seeFirst") });
+    }
+    for (const w of built.words) {
+      list.push({ id: `word-${w.term.id}`, title: w.term.name.en, detail: state.lang === "en" ? "" : tr(w.term.name), questions: w.questions });
     }
     list.push({ id: "lines", closed: true, title: t("linesTitle"), questions: built.lines, aside: tr(ref.linesNote), asideSources: ref.linesNote.sources });
     list.push({ id: "family", closed: true, title: t("familyTitle"), questions: built.family, aside: tr(ref.familyNote), asideSources: ref.familyNote.sources });
@@ -335,11 +418,16 @@
 
     const used = new Set();
     const tail = [];
-    if (built.groups.length) {
+    if (built.groups.length || built.words.length) {
       tail.push(el("h3", {}, t("printExplain")));
       for (const g of built.groups) {
         g.marker.sources.forEach((id) => used.add(id));
         tail.push(el("p", {}, el("b", {}, `${g.marker.label}: `), tr(g.marker.explain)));
+      }
+      for (const { term } of built.words) {
+        term.sources.forEach((id) => used.add(id));
+        if (term.nci.length) used.add("nciDict");
+        tail.push(el("p", {}, el("b", {}, `${term.name.en}: `), `${tr(term.plain)} ${tr(term.alone)}`));
       }
     }
     tail.push(el("p", { className: "words-of" }, `“${tr(ref.support[0].quote)}” ${tr(ref.support[0].by)}`),
@@ -501,7 +589,7 @@
 
   /* ---------- the family guide ---------- */
 
-  const guidePage = window.RQ_GUIDE_PAGE({ el, $, t, tr, put, guide: window.RQ_GUIDE, engine, ref, shortSources, sourceLink, openPage, reviewText: () => reviewText(), report: () => engine.buildQuestions(ref, state) });
+  const guidePage = window.RQ_GUIDE_PAGE({ el, $, t, tr, put, guide: window.RQ_GUIDE, engine, ref, shortSources, sourceLink, openPage, reviewText: () => reviewText(), report: () => engine.buildQuestions(ref, state, more) });
 
   /* ---------- the page for the doctor's room ---------- */
 
@@ -531,6 +619,7 @@
 
   function draw() {
     const focused = document.activeElement && document.activeElement.id;
+    drawWhere();
     drawCancers();
     drawMarkers();
     drawSheet();
@@ -547,6 +636,13 @@
     draw();
   }
 
+  function pickTerm(id, on) {
+    if (on) state.terms[id] = true;
+    else delete state.terms[id];
+    $("said").textContent = "";
+    draw();
+  }
+
   function setLanguage(lang) {
     state.lang = lang;
     try { history.replaceState({ own: true }, "", address()); } catch { /* the link just keeps its old language */ }
@@ -557,7 +653,7 @@
   }
 
   function reset(next = {}) {
-    Object.assign(state, { cancer: "", picks: {}, ticks: {}, own: [], times: false, example: false, folds: {} }, next);
+    Object.assign(state, { cancer: "", picks: {}, ticks: {}, own: [], times: false, example: false, folds: {}, situation: "", terms: {}, group: "" }, next);
     choosing = !state.cancer;
     clearWord();
     visit.reset();
@@ -583,7 +679,8 @@
       for (const [line, items] of chosen) add(lineTitle(line), items.map((a) => `- ${a.drug}${matchText(a)}: ${tr(a.need)}${a.early ? `. ${t("fdaEarly")}` : ""}${state.times ? `. ${timesText(a)}` : ""}`));
     }
     add(t("ownTitle"), state.own.filter((q) => q.on).map((q) => `- ${q.text}`));
-    add(t("printExplain"), built.groups.map((g) => `- ${g.marker.label}: ${tr(g.marker.explain)}`));
+    add(t("printExplain"), built.groups.map((g) => `- ${g.marker.label}: ${tr(g.marker.explain)}`)
+      .concat(built.words.map(({ term }) => `- ${term.name.en}: ${tr(term.plain)} ${tr(term.alone)}`)));
     lines.push("", t("limits"));
     return lines.join("\n");
   }

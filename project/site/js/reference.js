@@ -398,6 +398,68 @@
         title: "Clinical Trials Registry - India (CTRI)",
         url: "https://ctri.nic.in/Clinicaltrials/advancesearchmain.php",
         dated: ""
+      },
+
+      // Used by the words in terms.js and the situations in situations.js.
+      nciDict: {
+        publisher: "US National Cancer Institute",
+        title: "NCI Dictionary of Cancer Terms",
+        url: "https://www.cancer.gov/publications/dictionaries/cancer-terms",
+        dated: ""
+      },
+      tumorGrade: {
+        publisher: "US National Cancer Institute",
+        title: "Tumor Grade",
+        url: "https://www.cancer.gov/about-cancer/diagnosis-staging/diagnosis/tumor-grade",
+        dated: ""
+      },
+      staging: {
+        publisher: "US National Cancer Institute",
+        title: "Cancer Staging",
+        url: "https://www.cancer.gov/about-cancer/diagnosis-staging/staging",
+        dated: ""
+      },
+      metastatic: {
+        publisher: "US National Cancer Institute",
+        title: "Metastatic Cancer: When Cancer Spreads",
+        url: "https://www.cancer.gov/types/metastatic-cancer",
+        dated: ""
+      },
+      unknownPrimary: {
+        publisher: "US National Cancer Institute",
+        title: "Carcinoma of Unknown Primary Treatment (PDQ), patient version",
+        url: "https://www.cancer.gov/types/unknown-primary/patient/unknown-primary-treatment-pdq",
+        dated: ""
+      },
+      chemoPage: {
+        publisher: "US National Cancer Institute",
+        title: "Chemotherapy to Treat Cancer",
+        url: "https://www.cancer.gov/about-cancer/treatment/types/chemotherapy",
+        dated: ""
+      },
+      acsColon: {
+        publisher: "American Cancer Society",
+        title: "Your Colon or Rectal Pathology Report: Invasive Adenocarcinoma",
+        url: "https://www.cancer.org/cancer/diagnosis-staging/tests/understanding-your-pathology-report/colon-pathology/invasive-adenocarcinoma-of-the-colon.html",
+        dated: "7 Jul 2023"
+      },
+      acsProstate: {
+        publisher: "American Cancer Society",
+        title: "Your Prostate Pathology Report: Cancer (Adenocarcinoma)",
+        url: "https://www.cancer.org/cancer/diagnosis-staging/tests/understanding-your-pathology-report/prostate-pathology/prostate-cancer-pathology.html",
+        dated: "13 Nov 2026"
+      },
+      lymphCruk: {
+        publisher: "Cancer Research UK",
+        title: "The lymphatic system and cancer",
+        url: "https://www.cancerresearchuk.org/about-cancer/what-is-cancer/body-systems-and-cancer/the-lymphatic-system-and-cancer",
+        dated: ""
+      },
+      suvReview: {
+        publisher: "PubMed Central (Seminars in Ultrasound, CT and MRI)",
+        title: "PET/CT Standardized Uptake Values (SUVs) in Clinical Practice and Assessing Response to Therapy, Kinahan and Fletcher, 2010",
+        url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3026294/",
+        dated: "2010"
       }
     },
 

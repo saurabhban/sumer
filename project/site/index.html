@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sumer</title>
-<meta name="description" content="Turn a molecular pathology report into questions for the oncologist. Free, private, in English and Hindi.">
+<meta name="description" content="Turn a cancer report (biopsy, pathology, scan or gene test) into questions for the oncologist. Free, private, in English and Hindi.">
 <meta property="og:title" content="Sumer — questions for the oncologist">
-<meta property="og:description" content="Turn a molecular pathology report into questions for the oncologist. Free, private, no account. In English and Hindi.">
+<meta property="og:description" content="Turn a cancer report (biopsy, pathology, scan or gene test) into questions for the oncologist. Free, private, no account. In English and Hindi.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="icon-512.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Sumer — questions for the oncologist">
-<meta name="twitter:description" content="Turn a molecular pathology report into questions for the oncologist. Free, private, no account.">
+<meta name="twitter:description" content="Turn a cancer report (biopsy, pathology, scan or gene test) into questions for the oncologist. Free, private, no account.">
 <meta name="twitter:image" content="icon-512.png">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#121a47">
@@ -60,12 +60,19 @@
 
 <main class="work">
   <section class="pick" aria-labelledby="pick-title">
+    <div class="where-box" role="group" aria-labelledby="where-title">
+      <h2 id="where-title" data-t="whereTitle">Where are you and your family now?</h2>
+      <p class="note" data-t="whereHelp">Pick one for questions that fit, or go straight to the next step. Nothing is saved.</p>
+      <div id="where"></div>
+    </div>
+
     <h2 id="pick-title"><span class="num">1</span> <span data-t="cancerTitle">Which cancer is it?</span></h2>
     <div id="cancer"></div>
 
     <h2 id="words-in"><span class="num">2</span> <span data-t="pickTitle">Which words are in the report?</span></h2>
     <p class="note" data-t="pickHelp">Tap each one you can find. Two or three is normal.</p>
     <input id="find-word" type="search" maxlength="40" autocomplete="off" spellcheck="false">
+    <p class="note small" data-t="typeWarning">Type medical words only. Never names, dates of birth, hospital numbers or phone numbers.</p>
     <div id="markers"></div>
     <div id="picked"></div>
     <button type="button" class="fda-open" id="fda-open"></button>
@@ -98,6 +105,7 @@
           <input id="own" type="text" maxlength="300">
           <button type="submit" id="own-add" data-t="ownAdd">Add</button>
         </div>
+        <p class="note small" data-t="typeWarning">Type medical words only. Never names, dates of birth, hospital numbers or phone numbers.</p>
       </form>
 
       <div class="print-only" id="print-tail"></div>
@@ -316,6 +324,8 @@
 
 
 <script src="js/reference.js"></script>
+<script src="js/terms.js"></script>
+<script src="js/situations.js"></script>
 <script src="js/approvals.js"></script>
 <script src="js/doctors.js"></script>
 <script src="js/hospitals.js"></script>

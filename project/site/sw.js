@@ -4,8 +4,8 @@
   It never keeps answers from Google (/api/) or anything a person typed.
   Change VERSION when files are added or removed.
 */
-const VERSION = "sumer-2";
-const FILES = ["./", "index.html", "styles.css", "favicon.svg", "icon-192.png", "icon-512.png", "father.jpg", "manifest.webmanifest", "fonts/anek-latin.woff2", "fonts/anek-devanagari.woff2", "js/reference.js", "js/approvals.js", "js/doctors.js", "js/hospitals.js", "js/towns.js", "js/strings.js", "js/guide-text.js", "js/tribute.js", "js/engine.js", "js/finder.js", "js/guide.js", "js/visit.js", "js/app.js"];
+const VERSION = "sumer-3";
+const FILES = ["./", "index.html", "styles.css", "favicon.svg", "icon-192.png", "icon-512.png", "father.jpg", "manifest.webmanifest", "fonts/anek-latin.woff2", "fonts/anek-devanagari.woff2", "js/reference.js", "js/terms.js", "js/situations.js", "js/approvals.js", "js/doctors.js", "js/hospitals.js", "js/towns.js", "js/strings.js", "js/guide-text.js", "js/tribute.js", "js/engine.js", "js/finder.js", "js/guide.js", "js/visit.js", "js/app.js"];
 
 self.addEventListener("install", (e) => e.waitUntil(caches.open(VERSION).then((box) => box.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((names) => Promise.all(names.filter((n) => n !== VERSION).map((n) => caches.delete(n)))).then(() => self.clients.claim())));

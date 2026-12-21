@@ -45,12 +45,13 @@
 
     // Ties the guide to what was ticked on the landing page.
     function drawOurs() {
-      const { cancer, groups, first } = report();
-      const known = cancer || groups.length;
+      const { cancer, groups, first, words = [], situation } = report();
+      const known = cancer || groups.length || words.length || situation;
+      const top = (situation ? situation.questions : first).slice(0, 3);
       $("ours").replaceChildren(...(known ? [
-        el("p", {}, el("b", {}, [cancer ? tr(cancer.name) : "", ...groups.map((g) => `${g.marker.label}: ${tr(g.label)}`)].filter(Boolean).join(" | "))),
+        el("p", {}, el("b", {}, [situation ? tr(situation.item.name) : "", cancer ? tr(cancer.name) : "", ...groups.map((g) => `${g.marker.label}: ${tr(g.label)}`), ...words.map((w) => w.term.name.en)].filter(Boolean).join(" | "))),
         el("p", {}, t("oursAsk")),
-        el("ul", {}, ...first.slice(0, 3).map((q) => el("li", {}, tr(q.text))))
+        el("ul", {}, ...top.map((q) => el("li", {}, tr(q.text))))
       ] : [el("p", {}, t("oursNone"))]),
       el("button", { type: "button", id: "ours-open", className: "plain", onclick: (e) => openPage("report", e) }, t("goQuestions")));
     }
@@ -104,6 +105,9 @@
       draw();
     }
 
-    return { drawFixed, draw, reset() { stage = ""; treatment = ""; draw(); } };
+    // Opens the guide at the stage that matches the situation picked on the landing page.
+    const choose = (id) => { if (guide.stages.some((s) => s.id === id)) { stage = id; draw(); } };
+
+    return { drawFixed, draw, choose, reset() { stage = ""; treatment = ""; draw(); } };
   };
 })(typeof window === "undefined" ? globalThis : window);

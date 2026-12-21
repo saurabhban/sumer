@@ -8,8 +8,8 @@ import path from "node:path";
 const site = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "site");
 const read = (file) => readFileSync(path.join(site, file), "utf8");
 
-for (const file of ["js/reference.js", "js/approvals.js", "js/doctors.js", "js/hospitals.js", "js/towns.js", "js/strings.js", "js/guide-text.js", "js/tribute.js", "js/engine.js"]) (0, eval)(read(file));
-const { RQ_REFERENCE: ref, RQ_APPROVALS: approvals, RQ_DOCTORS: book, RQ_HOSPITALS: hospitals, RQ_TOWNS: towns, RQ_STRINGS: strings, RQ_ENGINE: engine, RQ_GUIDE: guide, SUMER_TRIBUTE: tribute } = globalThis;
+for (const file of ["js/reference.js", "js/terms.js", "js/situations.js", "js/approvals.js", "js/doctors.js", "js/hospitals.js", "js/towns.js", "js/strings.js", "js/guide-text.js", "js/tribute.js", "js/engine.js"]) (0, eval)(read(file));
+const { RQ_REFERENCE: ref, RQ_TERMS: words, RQ_SITUATIONS: situations, RQ_APPROVALS: approvals, RQ_DOCTORS: book, RQ_HOSPITALS: hospitals, RQ_TOWNS: towns, RQ_STRINGS: strings, RQ_ENGINE: engine, RQ_GUIDE: guide, SUMER_TRIBUTE: tribute } = globalThis;
 
 const problems = [];
 let checks = 0;
@@ -25,7 +25,7 @@ function eachText(node, where, visit) {
 }
 const medicalTexts = [];
 const refParts = ["hospitalNote", "cancers", "markers", "resultLabels", "generalAsk", "unlistedAsk", "firstAsk", "linesNote", "linesAsk", "guidelineNote", "familyAsk", "practicalAsk", "familyNote", "glossary", "support", "findNote", "ratingsNote", "indiaLinkNotes", "doctorChecks", "familySteps", "moreCancers", "expertise", "posts", "topNote"];
-for (const [part, texts] of [...refParts.map((name) => [name, ref[name]]), ["guide", guide], ["tribute", tribute], ["appName", strings.appName]]) {
+for (const [part, texts] of [...refParts.map((name) => [name, ref[name]]), ["terms", words.groups], ["terms", words.list], ["situations", situations.list], ["guide", guide], ["tribute", tribute], ["appName", strings.appName]]) {
   eachText(texts, part, (text, where) => {
     if (part !== "tribute") medicalTexts.push([where, text]);
     for (const lang of ref.languages) check(typeof text[lang] === "string" && text[lang].trim(), `${where}: no ${lang} text`);
@@ -41,7 +41,7 @@ for (const lang of ref.languages) check(strings[lang] && keys(strings[lang]) ===
 for (const [, key] of read("index.html").matchAll(/data-t="(\w+)"/g)) check(key in strings.en, `index.html uses "${key}", which is not in strings.js`);
 
 /* 2. Every explanation is cited, short, and points to an official site. */
-const official = /^https:\/\/(www\.cancer\.gov|dceg\.cancer\.gov|www\.canceraustralia\.gov\.au|ctri\.nic\.in|clinicaltrials\.gov|www\.nccn\.org|tmc\.gov\.in|www\.fda\.gov|www\.accessdata\.fda\.gov|pmc\.ncbi\.nlm\.nih\.gov|nmc\.org\.in|www\.ncgindia\.org|hospitals\.pmjay\.gov\.in|www\.cancerresearchuk\.org|112\.gov\.in|pib\.gov\.in|www\.palliativecare\.in|openalex\.org|ror\.org|www\.geonames\.org)\//;
+const official = /^https:\/\/(www\.cancer\.gov|dceg\.cancer\.gov|www\.canceraustralia\.gov\.au|ctri\.nic\.in|clinicaltrials\.gov|www\.nccn\.org|tmc\.gov\.in|www\.fda\.gov|www\.accessdata\.fda\.gov|pmc\.ncbi\.nlm\.nih\.gov|www\.cancer\.org|nmc\.org\.in|www\.ncgindia\.org|hospitals\.pmjay\.gov\.in|www\.cancerresearchuk\.org|112\.gov\.in|pib\.gov\.in|www\.palliativecare\.in|openalex\.org|ror\.org|www\.geonames\.org)\//;
 for (const [id, s] of Object.entries(ref.sources)) check(official.test(s.url) && s.title && s.publisher, `source ${id}: incomplete or not an official site`);
 for (const page of [ref.allTreatmentPages, ...ref.cancers.flatMap((c) => c.treatment || [{}])]) check(page.title && official.test(page.url), `treatment page missing or not official: ${page.title}`);
 const cited = new Set([...ref.trialLinks, ...ref.guidelineLinks]);
@@ -64,6 +64,39 @@ for (const sign of [/38 °C/, /breathing/i, /weakness or numbness in the legs/i,
 for (const s of guide.stages) check(s.now.length <= 4 && s.wait.length && s.say.length && s.say.every((l) => ["patient", "doctor"].includes(l.to)), `guide, ${s.id}: too long or incomplete`);
 for (const text of [JSON.stringify(guide), JSON.stringify(strings)]) check(!/\b(?:as|I am|I’m) (?:a|an|your) (?:doctor|oncologist)\b|\bDr\.? [A-Z]\w+/.test(text), "the guide pretends that a doctor is speaking");
 check(tribute.name.en && tribute.letter.length > 0 && /^$|^[\w-]+\.(?:jpe?g|png|webp)$/.test(tribute.photo), "tribute: needs a name, a letter, and a photo that sits in the site folder (or none)");
+
+/* 2c. Report words (terms.js): complete, cited, and every kind of word has some. */
+check(/^\d{4}-\d{2}-\d{2}$/.test(words.checked) && words.dictionary === "https://www.cancer.gov/publications/dictionaries/cancer-terms/def/", "terms.js: date or dictionary address is wrong");
+const groupIds = words.groups.map((g) => g.id);
+check(new Set(words.list.map((w) => w.id)).size === words.list.length, "terms.js: two words share an id");
+check(groupIds.includes("genes") && groupIds.every((id) => words.list.some((w) => w.group === id)), "terms.js: a kind of word has no words");
+for (const w of words.list) {
+  const name = `word ${w.id}`;
+  check(groupIds.includes(w.group) && w.name && w.plain && w.alone && w.why && typeof w.aka === "string", `${name}: incomplete`);
+  check(w.ask.length > 0 && w.ask.every((q) => q.en.endsWith("?") && q.hi.endsWith("?")), `${name}: needs questions that end with a question mark`);
+  check(w.nci.length + w.sources.length > 0, `${name}: no source`);
+  for (const slug of w.nci) check(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug), `${name}: odd dictionary page "${slug}"`);
+  for (const id of w.sources) { cited.add(id); check(ref.sources[id], `${name}: unknown source "${id}"`); }
+  if (w.nci.length) cited.add("nciDict");
+  check(w.plain.en.split(/\s+/).length <= 70 && w.alone.en.split(/\s+/).length <= 45, `${name}: explanation is too long`);
+  check(!/\b(?:will|always) (?:die|spread)\b|\bmeans? (?:you|they) (?:have|are) stage\b/i.test(w.plain.en + w.alone.en + w.why.en), `${name}: reads as a verdict about one person`);
+}
+check(words.list.some((w) => /not the same as stage|not the stage/i.test(w.alone.en)) && words.list.find((w) => w.id === "stage").alone.en.includes("cannot work out a stage"), "terms.js: grade and stage must say they are not a stage calculation");
+
+/* 2d. Situations: six, cited, and their questions are questions. */
+const sitIds = situations.list.map((x) => x.id);
+check(sitIds.join() === "waiting,diagnosed,consult,treatment,advanced,caregiver", "situations.js: the six situations changed");
+for (const x of situations.list) {
+  const name = `situation ${x.id}`;
+  check(x.ask.length >= 3 && x.ask.length <= 6 && x.ask.every((q) => q.en.endsWith("?") && q.hi.endsWith("?")), `${name}: needs 3 to 6 questions`);
+  check(x.about && x.about.en.includes("{m}") && x.about.en.endsWith("?"), `${name}: the question about the picked words is missing`);
+  check(x.groups.length && x.groups.every((id) => groupIds.includes(id)), `${name}: unknown kind of word`);
+  check(x.guide.every((id) => guide.stages.some((g) => g.id === id)), `${name}: unknown family guide stage`);
+  check((x.line && x.now) || x.guide.length, `${name}: needs its own words or a family guide stage`);
+  check(!x.now || x.now.length <= 4, `${name}: too many points`);
+  check(x.sources.length > 0, `${name}: no source`);
+  for (const id of x.sources) { cited.add(id); check(ref.sources[id], `${name}: unknown source "${id}"`); }
+}
 for (const id of ["openalex", "ror", "geonames"]) cited.add(id);   // cited by the hospital list in finder.js
 for (const id of Object.keys(ref.sources)) check(cited.has(id), `source ${id} is listed but never cited`);
 for (const m of ref.markers) {
@@ -103,6 +136,39 @@ for (const cancer of cancers) {
     ref.markers.slice(i + 1).forEach((b) => b.results.forEach((rb) => inspect({ cancer, picks: { [a.id]: ra, [b.id]: rb } })));
   }));
   for (const result of ["found", "notfound", "unsure"]) inspect({ cancer, picks: Object.fromEntries(ref.markers.map((m) => [m.id, result])) });
+}
+
+/* 4b. With a situation or report words, every list is still complete, and without them nothing changes. */
+const more = { terms: words, situations };
+const sample = (state) => engine.buildQuestions(ref, state, more);
+function inspectMore(state) {
+  lists++;
+  const built = sample(state);
+  const all = [...(built.situation ? built.situation.questions : []), ...built.first, ...built.groups.flatMap((g) => g.questions), ...built.words.flatMap((w) => w.questions), ...built.lines, ...built.family, ...built.practical];
+  const name = JSON.stringify(state);
+  check(built.situation ? built.situation.questions.length >= 3 : built.first.length >= 2, `${name}: too few opening questions`);
+  check(new Set(all.map((q) => q.id)).size === all.length, `${name}: repeated question id`);
+  check(new Set(all.map((q) => q.text.en)).size === all.length, `${name}: the same question appears twice`);
+  for (const q of all) for (const lang of ref.languages) {
+    check(q.text[lang].endsWith("?"), `${name}: not a question: ${q.text[lang]}`);
+    check(!/[{}]|undefined| {2}/.test(q.text[lang]), `${name}: unfinished text: ${q.text[lang]}`);
+  }
+  if (!state.situation && !Object.keys(state.terms || {}).length) {
+    const before = engine.buildQuestions(ref, state);
+    check(JSON.stringify([before.first, before.groups, before.lines, before.family, before.practical]) === JSON.stringify([built.first, built.groups, built.lines, built.family, built.practical]), `${name}: the list changed without a situation or words`);
+  }
+}
+const byGroup = groupIds.map((id) => words.list.find((w) => w.group === id).id);
+const termSets = [{}, ...words.list.map((w) => ({ [w.id]: true })), Object.fromEntries(byGroup.map((id) => [id, true])), Object.fromEntries(words.list.map((w) => [w.id, true]))];
+for (const situation of ["", ...sitIds]) for (const cancer of ["", "colorectal", "breast"]) for (const terms of termSets) {
+  inspectMore({ cancer, picks: {}, situation, terms });
+  inspectMore({ cancer, picks: { egfr: "found", kras: "notfound" }, situation, terms });
+}
+for (const situation of sitIds) {
+  const none = sample({ cancer: "", picks: {}, situation, terms: {} });
+  check(!none.first.length && !none.situation.questions.some((q) => q.id.endsWith("-about")), `${situation}: gene questions or a question about words, with nothing picked`);
+  const some = sample({ cancer: "", picks: { egfr: "found" }, situation, terms: { grade: true } });
+  check(some.first.length >= 2 && some.situation.questions.at(-1).text.en.includes("EGFR and Grade"), `${situation}: picked words not used`);
 }
 
 /* 5. A negative or unclear result must never lead to "could a targeted therapy be an option?". */
@@ -298,7 +364,7 @@ check(!broken && depth === 0, "styles.css: a bracket is missing, so later rules 
 for (const file of ["index.html", "styles.css"]) check(!/data:/.test(read(file)), `${file}: pictures inside the file are blocked by the security rule`);
 const googlePages = [...finder.matchAll(/https?:\/\/[^\s"'`$?]+/g)].map((m) => m[0]);
 for (const url of googlePages) check(/^https:\/\/(www\.google\.com\/maps|policies\.google\.com\/|rankings\.newsweek\.com\/)/.test(url), `finder.js: unexpected address ${url}`);
-const code = ["js/reference.js", "js/approvals.js", "js/doctors.js", "js/strings.js", "js/engine.js", "js/app.js", "js/guide-text.js", "js/guide.js", "js/tribute.js", "js/hospitals.js", "js/towns.js", "js/visit.js", "index.html"].map(bare).join("\n") + finder.replace('fetch("/api/oncologists"', "");
+const code = ["js/reference.js", "js/terms.js", "js/situations.js", "js/approvals.js", "js/doctors.js", "js/strings.js", "js/engine.js", "js/app.js", "js/guide-text.js", "js/guide.js", "js/tribute.js", "js/hospitals.js", "js/towns.js", "js/visit.js", "index.html"].map(bare).join("\n") + finder.replace('fetch("/api/oncologists"', "");
 for (const word of ["fetch(", "XMLHttpRequest", "WebSocket", "EventSource", "sendBeacon", "localStorage", "sessionStorage", "indexedDB", "document.cookie", "innerHTML", "insertAdjacentHTML", "eval("]) check(!code.includes(word), `site code uses ${word}`);
 check(!/(?:src|href)="(?:https?:)?\/\//.test(read("index.html")), "index.html loads something from another site");
 check(!/url\((?:"|')?https?:|@import/.test(read("styles.css")), "styles.css loads something from another site");
@@ -313,5 +379,5 @@ if (problems.length) {
   console.error(`${problems.length} problem(s):\n- ${[...new Set(problems)].slice(0, 40).join("\n- ")}`);
   process.exit(1);
 }
-console.log(`All good: ${approvals.list.length} approvals, ${checks.toLocaleString("en")} checks, ${lists.toLocaleString("en")} question lists, ${Object.values(hospitals.countries).flat().length} hospitals in ${Object.keys(hospitals.countries).length} countries, ${ref.markers.length} markers, ${ref.cancers.length} cancer types, ${ref.languages.length} languages.`);
-if (!ref.clinicianReview.done) console.log("Reminder: no clinician has reviewed guide-text.js, reference.js or approvals.js yet.");
+console.log(`All good: ${approvals.list.length} approvals, ${checks.toLocaleString("en")} checks, ${lists.toLocaleString("en")} question lists, ${Object.values(hospitals.countries).flat().length} hospitals in ${Object.keys(hospitals.countries).length} countries, ${ref.markers.length} markers, ${words.list.length} report words, ${situations.list.length} situations, ${ref.cancers.length} cancer types, ${ref.languages.length} languages.`);
+if (!ref.clinicianReview.done) console.log("Reminder: no clinician has reviewed guide-text.js, reference.js, terms.js, situations.js or approvals.js yet.");

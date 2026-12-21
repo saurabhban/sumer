@@ -107,6 +107,26 @@ input[type=search]{width:100%;min-height:52px;padding:10px 14px;font:inherit;fon
 .card{display:grid;gap:12px;justify-items:start;padding:18px;background:var(--sheet);border-inline-start:6px solid var(--mark)}
 .card h3{margin:0;font-size:22px}
 .card fieldset{width:100%}
+
+/* Where the family is now: six calm choices above the steps */
+.where-box{display:grid;gap:12px;padding:18px;border:2px solid var(--rule);border-radius:8px;background:var(--sheet)}
+.where-box h2{font-size:clamp(21px,2vw,25px)}
+.where-tiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.where-tiles .tile{background:var(--paper)}
+.where-box .kind{font-size:18px;line-height:1.45;font-weight:550;color:var(--pen);max-width:38em}
+:lang(hi) .where-box .kind{line-height:1.6}
+.where-box .now h3{font-size:16px;font-weight:600;color:var(--soft);margin:0 0 4px}
+.where-box .now ul{margin:0;padding-inline-start:1.2em;display:grid;gap:4px}
+
+/* Kinds of words: a row of small switches over the chips */
+.kinds{display:flex;flex-wrap:wrap;gap:6px}
+.kinds button{min-height:44px;padding:8px 14px;font-size:16px;background:none;color:var(--ink);border-color:var(--edge)}
+.kinds button:hover{border-color:var(--pen);filter:none}
+.kinds button[aria-pressed=true]{background:var(--light);border-color:var(--light);color:#1b2f8f}
+.chip.word{flex-direction:column;align-items:flex-start;justify-content:center}
+.chip.word small{font-size:14px;font-weight:500;line-height:1.3}
+.card.term h3 small{display:block;font-size:16px;font-weight:500;color:var(--soft);margin-top:4px}
+.card.term p{max-width:44em}
 .to-list{display:none}
 .quick{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .sheet #count{margin-top:8px;font-size:18px}

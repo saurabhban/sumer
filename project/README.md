@@ -2,11 +2,11 @@
 
 For Sumer Kumar Banerjee, from his son.
 
-Turns a molecular pathology report into a list of questions a family can take to their oncologist, and stays with the family after that. English and Hindi. No accounts, no AI, no build step. Works without internet after the first visit. Five pages:
+Turns a cancer report (biopsy, pathology, stains, scans or gene tests) into a list of questions a family can take to their oncologist, and stays with the family after that. English and Hindi. No accounts, no AI, no build step. Works without internet after the first visit. Five pages:
 
 | Page | What it is | Link |
 |---|---|---|
-| Questions (landing page) | Tap the cancer, tap the words in the report, get the questions | `#en`, `#hi` |
+| Questions (landing page) | Pick where the family is now (optional), tap the cancer and the words in the report, get the questions | `#en`, `#hi` |
 | At the visit | One question at a time in large letters, with room for the answer | `#en-visit`, `#hi-visit` |
 | Hospitals | Top 10 cancer hospitals of a country, top 5 doctors, map, comparison | `#en-find`, `#hi-find` |
 | Family guide | Warning signs, what to do now, how to talk about it | `#en-guide`, `#hi-guide` |
@@ -35,6 +35,9 @@ node tests/check.mjs
 Needs Node only. Run it after every change. It checks that:
 
 - every explanation has a source on an official site
+- every report word in `terms.js` has a source, says what it cannot tell on its own, and has questions; grade and stage say they are not a stage calculation
+- the six situations are complete and cited, and every list built with a situation and report words is complete, with no repeats
+- without a situation or report words, the question list is exactly what it was before they existed
 - every text exists in every language
 - medicine names appear only in `approvals.js`, and no text gives survival figures
 - every approval has a condition, a line and an official source, and never shows against a result that rules it out
@@ -52,11 +55,13 @@ These checks catch slips. They do not replace a clinician.
 
 ## Put it online (Cloudflare)
 
-```
-npx wrangler pages deploy site --project-name sumer
-```
+The live site runs as a Cloudflare **Worker with static assets**, built from GitHub. Every push to `main` deploys it. The settings that work (December 2026):
 
-Run it from this folder, not from inside `site`, so that Cloudflare also picks up `functions`. Uploading `site` by hand in the dashboard works too, but then the ranked list of oncologists stays off, because a hand upload does not include `functions`.
+- Root directory: `project`
+- Deploy command: `npx wrangler deploy`
+- `wrangler.toml` in this folder serves `site` as static assets.
+
+The Google doctor list (`functions/api/oncologists.js`) is a Pages Function, so this Worker does not run it: `/api/oncologists` answers 404 and the finder uses its version without a key. To switch it on later, it would need to move into the Worker's own code.
 
 Then confirm that the privacy rule is active:
 
@@ -77,6 +82,18 @@ It holds only what his son said about him: a caring father and a fighter, who di
 - **The letter and the signature.** Change them freely. The dedication under the app's name is `dedication` in `strings.js`.
 
 The page names him, his illness and the day he died, and becomes public when the site does. Ask the family first.
+
+## Where the family is now (`situations.js`)
+
+The landing page opens with "Where are you and your family now?" and six choices: waiting for results, just told it is cancer, preparing for the oncologist, treatment has started, advanced cancer or comfort care, and caring for someone. Picking one is optional. It adds questions that fit, a few things that help now, and a link to the matching part of the family guide. It lives in memory only and is never guessed from anything else: choosing "advanced" says nothing about a stage.
+
+## Words in the report (`terms.js`)
+
+Fifty words from biopsy and pathology reports, stains (IHC), gene tests, scans, and stage and treatment, in five groups that sit beside the 13 gene markers. Each word has a plain meaning, what it does not tell on its own, why doctors look at it, questions, sources and the date it was compared with them (`checked`). It never says what a word means for one person.
+
+- **Sources.** Mostly the NCI Dictionary of Cancer Terms (each entry names its dictionary pages in `nci`), with NCI fact sheets, the American Cancer Society, Cancer Research UK and one review on PubMed Central. Every dictionary page was confirmed through NCI's own dictionary service on 21 December 2026, because the dictionary website shows an empty page, not an error, for words it does not have.
+- **Not yet in this batch.** Mammogram, blood tests (CBC, tumour markers such as CEA or CA-125) and more cancer-specific stains. Add them the same way.
+- **To add a word.** Copy an entry, change it, cite at least one source, run the checks.
 
 ## The family guide (`guide-text.js`)
 
@@ -181,6 +198,8 @@ Then deploy again and compare the results with Google Maps for a few towns. This
 | File | What it holds |
 |---|---|
 | `site/js/reference.js` | Markers, explanations, questions, quotes and sources, in both languages |
+| `site/js/terms.js` | Words in biopsy, pathology, stain, scan and treatment reports, explained, in both languages |
+| `site/js/situations.js` | The six situations: questions and what helps now, in both languages |
 | `site/js/approvals.js` | FDA-approved treatments by line, in both languages |
 | `site/js/doctors.js` | Doctors copied from hospital websites, by city |
 | `site/js/tribute.js` | The page for Sumer: name, letter, photo, memories |
@@ -204,7 +223,7 @@ The reference file is JavaScript and not JSON so that the page also works when o
 
 **Light theme.** The site is dark. For the light version, change `color-scheme:dark` to `color-scheme:light` at the top of `styles.css`. Paper always prints white.
 
-**After a clinician review.** The clinician only needs `guide-text.js`, `reference.js` and `approvals.js`. When every line is checked, set `clinicianReview` to `{ done: true, by: "Dr …", date: "…" }`. The "Draft" notice then changes on the site and on the printed page.
+**After a clinician review.** The clinician only needs `guide-text.js`, `reference.js`, `terms.js`, `situations.js` and `approvals.js`. When every line is checked, set `clinicianReview` to `{ done: true, by: "Dr …", date: "…" }`. The "Draft" notice then changes on the site and on the printed page.
 
 **Add a marker.** Copy a block in `markers`, change it, cite a source, run the checks.
 
@@ -223,6 +242,7 @@ The reference file is JavaScript and not JSON so that the page also works when o
 - [ ] The family is happy with the page for Sumer being public
 - [ ] An oncologist has read the hospital lists for India and agrees with how they are ordered
 - [ ] A clinician has checked every line of `reference.js` against its source
+- [ ] A clinician has checked every word in `terms.js` and every situation in `situations.js`
 - [ ] An oncologist has checked every entry in `approvals.js`, and agreed who will keep it current
 - [ ] A Hindi speaker outside the project has read the Hindi, ideally with a patient's family in mind
 - [ ] The checks pass, and the live site shows the security header described above

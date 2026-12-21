@@ -41,15 +41,38 @@
     return (marker.resultLabels && marker.resultLabels[result]) || ref.resultLabels[result];
   }
 
+  // The words picked from terms.js, in the order of that file.
+  function pickedTerms(more, state) {
+    const chosen = state.terms || {};
+    return more.terms ? more.terms.list.filter((w) => chosen[w.id]) : [];
+  }
+
+  // Questions for where the family is now, and one about the words they picked.
+  function situationQuestions(ref, state, more, cancer, picked) {
+    const item = more.situations && state.situation ? more.situations.list.find((s) => s.id === state.situation) : null;
+    if (!item) return null;
+    const questions = item.ask.map((q, i) => ({ id: `sit-${item.id}-${i}`, on: true, text: fill(ref, q, [], cancer) }));
+    const words = picked.map((p) => p.marker).concat(pickedTerms(more, state).map((w) => ({ label: w.name.en })));
+    if (words.length && item.about) questions.push({ id: `sit-${item.id}-about`, on: true, text: fill(ref, item.about, words, cancer) });
+    return { item, questions };
+  }
+
   /*
-    state: { cancer: string, picks: { markerId: resultId } }
-    returns { first, groups, lines, family, practical }, each question { id, on, tag, text: {lang: string} }
+    state: { cancer: string, picks: { markerId: resultId }, situation?: string, terms?: { termId: true } }
+    more:  { terms: RQ_TERMS, situations: RQ_SITUATIONS }, both optional
+    returns { first, groups, words, situation, lines, family, practical }, each question { id, on, tag, text: {lang: string} }
+    With no situation and no words, the list is exactly what it was before those existed.
   */
-  function buildQuestions(ref, state) {
+  function buildQuestions(ref, state, more = {}) {
     const cancer = ref.cancers.find((c) => c.id === state.cancer) || null;
     const picked = ref.markers
       .filter((k) => state.picks[k.id])
       .map((marker) => ({ marker, result: state.picks[marker.id] }));
+    const situation = situationQuestions(ref, state, more, cancer, picked);
+    const words = pickedTerms(more, state).map((term) => ({
+      term,
+      questions: term.ask.map((q, i) => ({ id: `term-${term.id}-${i}`, on: true, text: fill(ref, q, [], cancer) }))
+    }));
 
     const markersWith = (test) => picked.filter(test).map((p) => p.marker);
     const present = (p) => p.result === "found" || p.result === "low";
@@ -96,7 +119,17 @@
     const practical = ref.practicalAsk.map(plain("practical"));
     if (!togetherFirst) practical.unshift({ id: "practical-together", on: true, text: fill(ref, ref.firstAsk.together, [], cancer) });
 
-    return { cancer, first, groups, lines, family, practical };
+    // With a situation picked, its questions come first. The opening questions about
+    // gene results stay only when gene results were picked.
+    const opening = situation && !picked.length ? [] : first;
+    const seen = new Set();
+    const once = (list) => list.filter((q) => !seen.has(q.text.en) && seen.add(q.text.en));
+    if (situation) situation.questions = once(situation.questions);
+    const keptFirst = once(opening);
+    for (const g of groups) g.questions = once(g.questions);
+    for (const w of words) w.questions = once(w.questions);
+
+    return { cancer, first: keptFirst, groups, words, situation, lines: once(lines), family: once(family), practical: once(practical) };
   }
 
   // Words to type into a trial register, in English: one line per marker that was found.
