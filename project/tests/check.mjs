@@ -39,6 +39,8 @@ const keys = (o) => Object.keys(o).sort().join();
 for (const lang of ref.languages) check(ref.joinWord[lang], `joinWord: no ${lang} text`);
 for (const lang of ref.languages) check(strings[lang] && keys(strings[lang]) === keys(strings.en), `strings.js: ${lang} does not have the same keys as English`);
 for (const [, key] of read("index.html").matchAll(/data-t="(\w+)"/g)) check(key in strings.en, `index.html uses "${key}", which is not in strings.js`);
+// The words in index.html are what people without JavaScript, search engines and reviewers read.
+for (const [, key, text] of read("index.html").matchAll(/data-t="(\w+)"[^>]*>([^<]*)/g)) check(text === strings.en[key].replaceAll("&", "&amp;"), `index.html: the text for "${key}" differs from strings.js`);
 
 /* 2. Every explanation is cited, short, and points to an official site. */
 const official = /^https:\/\/(www\.cancer\.gov|dceg\.cancer\.gov|www\.canceraustralia\.gov\.au|ctri\.nic\.in|clinicaltrials\.gov|www\.nccn\.org|tmc\.gov\.in|www\.fda\.gov|www\.accessdata\.fda\.gov|pmc\.ncbi\.nlm\.nih\.gov|www\.cancer\.org|nmc\.org\.in|www\.ncgindia\.org|hospitals\.pmjay\.gov\.in|www\.cancerresearchuk\.org|112\.gov\.in|pib\.gov\.in|www\.palliativecare\.in|openalex\.org|ror\.org|www\.geonames\.org)\//;
@@ -226,6 +228,11 @@ check(seen.size === approvals.list.length, `${approvals.list.length - seen.size}
 const app = read("js/app.js");
 check(/times: false,\s+\/\/ show how long/.test(app) && /own: \[\], times: false,/.test(app), "how long treatments worked must be hidden at the start");
 check(!/overall survival|median OS/i.test(read("js/approvals.js").replace(/\/\*[\s\S]*?\*\//g, "")), "approvals.js must not hold overall survival figures");
+
+/* 5d2. No medicine is ever ticked for the family, and nothing is shared before they have seen the text. */
+check(/const treatmentOn = \(a\) => Boolean\(state\.ticks\[a\.id\]\);/.test(app), "a medicine must go on the page only when the family ticks it");
+check((app.match(/navigator\.share\(/g) || []).length === 1 && /navigator\.share\(\{ text \}\)/.test(app) && /const text = \$\("share-text"\)\.value;/.test(app), "only the text shown in the share window may be shared");
+check(/CDSCO/.test(strings.en.fdaNote) && /CDSCO/.test(strings.hi.fdaNote), "the US list must say that India approves medicines separately");
 
 /* 5e. The suggestion never skips a must-have. */
 const mustIds = ref.doctorChecks.filter((c) => c.must).map((c) => c.id), allIds = ref.doctorChecks.map((c) => c.id);

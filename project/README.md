@@ -101,15 +101,19 @@ Written the way a calm, experienced cancer doctor talks with a family: what matt
 
 - **Warning signs** come first and are always open. They print as one page with blanks for the team's phone numbers.
 - **Where are you now?** Five situations: report just arrived, about to see the oncologist, treatment started, treatment stopped working, comfort matters most.
-- **Which treatment is it?** Common effects and what to report, for four kinds of treatment.
+- **What to watch for during treatment.** Common effects and what to report, for four kinds of treatment.
 - **Talking, common worries, the seven steps, looking after yourself, and free helplines in India.**
-- The cancer and mutations ticked on the landing page show here with their first three questions. Nothing leaves the device.
+- The cancer and words picked on the landing page show here with their first three questions. Nothing leaves the device.
 
 Families will act on the warning signs, so a cancer doctor must check `urgent` and `treatments` first. The sources are mostly from the US and UK. Ask the doctor whether anything differs in India. Check the helplines before launch.
 
+## The short list
+
+"Short visit: first 5" keeps the first five questions, in the order the page already gives them, plus any the family wrote. It changes what prints, what is sent and what shows at the visit. The full list comes back unchanged.
+
 ## At the visit (`visit.js`)
 
-The ticked questions, one at a time. In Hindi, the English shows below for the doctor. The screen stays on. Answers live in memory only: the page warns about this, and the browser asks before closing. "Send" opens the phone's own share sheet, where the family picks WhatsApp or mail. Without one, the text is copied.
+The ticked questions, one at a time. In Hindi, the English shows below for the doctor. The screen stays on. Answers live in memory only: the page warns about this, and the browser asks before closing. "Send" first shows the exact text, which the family can change. Then the phone's own share sheet opens, where they pick WhatsApp or mail. Without one, the text is copied.
 
 ## Hospitals (`hospitals.js`)
 
@@ -259,7 +263,7 @@ This is the riskiest file in the project. Families will act on it.
 - **It is not complete.** It leaves out many older approvals, most chemotherapy and hormone treatment, and treatment for early-stage cancer. Gedatolisib is left out because two official pages disagree on who it is for.
 - **How lines are decided.** First line: the approval says first treatment, or no earlier treatment. Second line: it asks for earlier treatment. Third line: it asks for two or more earlier treatments. When it says none of these, the entry goes under "No set line".
 - **How long each treatment worked.** Figures come from FDA notices, labels and reviews (`times`). They are medians from the trial behind the approval: time before the cancer grew or the person died, or, in smaller trials, how long the cancer stayed shrunk. They are hidden until the reader presses a button, because not everyone wants to know. Overall survival is never shown. 46 of the 121 entries have a figure. The others say that there is none in the list.
-- **Where families see it.** The yellow "See FDA-approved treatment" buttons open a window with one column per line. Ticked treatments also print on the question page.
+- **Where families see it.** The yellow "See medicines approved in the US" buttons open a window with one column per line. Nothing is ticked at first. Only medicines the family ticks go on the question page, on paper and in what they send. The window says that India approves medicines separately, through CDSCO.
 - **Safety rules in the code.** A treatment shows only for its own marker result, and is hidden when another result rules it out (`hideIf`). The checks test this for every pair of results.
 - **Keeping it current.** Read the FDA notices page every month, and have a clinician recheck the file every three months. Then update `checked`. After 90 days without an update the page warns readers that the list may be out of date.
 - **To switch it off,** empty `list` in `approvals.js`. The rest of the page still works.

@@ -7,7 +7,7 @@
 (function (root) {
   "use strict";
 
-  root.RQ_VISIT = function ({ el, $, t, put, questions, openPage, limits }) {
+  root.RQ_VISIT = function ({ el, $, t, put, questions, openPage, limits, example }) {
     let at = 0;           // which question is on the card; past the last one shows the summary
     let answers = {};     // question id -> what the doctor said
     let asked = {};       // question id -> true
@@ -51,6 +51,7 @@
         el("button", { type: "button", id: `visit-go-${i}`, "aria-current": i === at ? "true" : "false", onclick: () => go(i) }, q.text),
         asked[q.id] ? el("small", {}, (answers[q.id] || "").trim() || t("visitWasAsked")) : null)));
       $("visit-warning").hidden = !answered();
+      $("visit-example").hidden = !example();
       drawPaper();
     }
 
@@ -58,6 +59,7 @@
       const blank = (label) => el("div", {}, el("dt", {}, label), el("dd", {}));
       $("visit-paper").replaceChildren(
         el("h2", {}, t("visitPaper")),
+        example() ? el("p", { className: "example-note" }, t("exampleNote")) : "",
         el("dl", { className: "blanks" }, blank(t("printDoctor")), blank(t("printDate"))),
         el("ol", {}, ...questions().map((q) => el("li", {}, el("b", {}, q.text), q.english ? el("em", { lang: "en" }, q.english) : null, el("p", {}, (answers[q.id] || "").trim())))),
         el("p", { className: "fine" }, limits()));
@@ -70,7 +72,7 @@
     }
 
     function asText() {
-      const lines = [t("visitPaper")];
+      const lines = [t("visitPaper"), ...(example() ? [t("exampleNote")] : [])];
       for (const q of questions()) lines.push("", `${asked[q.id] ? "✓" : "–"} ${q.text}`, ...((answers[q.id] || "").trim() ? [`   ${answers[q.id].trim()}`] : []));
       return lines.concat("", limits()).join("\n");
     }

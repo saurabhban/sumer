@@ -23,6 +23,8 @@
     terms: {},      // word id (terms.js) -> true
     group: "",      // which kind of words is open; "" follows the situation
     ticks: {},      // question id -> true/false, only where the person changed it
+    short: false,   // the short list for a quick visit is on
+    shortTicks: {}, // the same as `ticks`, for the short list, so the full list comes back unchanged
     own: [],        // { id, text, on }
     ownCount: 0,
     english: true,  // show English under each question when another language is chosen
@@ -94,7 +96,20 @@
   // "First line: What is ...?"
   const say = (q, lang) => (q.tag ? `${q.tag[lang]}: ` : "") + q.text[lang];
 
-  const isOn = (q) => (q.id in state.ticks ? state.ticks[q.id] : q.on);
+  const SHORT = 5;
+  let shortIds = new Set();   // the questions the short list starts with, set by sections()
+  const ticks = () => (state.short ? state.shortTicks : state.ticks);
+  const isOn = (q) => (q.id in ticks() ? ticks()[q.id] : state.short ? shortIds.has(q.id) : q.on);
+
+  // The first few questions, in the order the page already gives them. With a situation
+  // and gene results, both get a place. A question unticked in the full list stays out.
+  function pickShort(list) {
+    const from = (id) => (list.find((s) => s.id === id) || { questions: [] }).questions.filter((q) => state.ticks[q.id] ?? q.on);
+    const situation = from("situation"), first = from("first");
+    const rest = list.filter((s) => !["situation", "first", "lines", "family"].includes(s.id)).flatMap((s) => from(s.id));
+    const lead = situation.length && first.length ? [...situation.slice(0, 3), ...first.slice(0, 2), ...situation.slice(3), ...first.slice(2)] : [...situation, ...first];
+    return new Set([...lead, ...rest].slice(0, SHORT).map((q) => q.id));
+  }
 
   /* ---------- picker ---------- */
 
@@ -229,7 +244,7 @@
     const on = isOn(q);
     return el("li", { className: on ? "q" : "q off" },
       el("label", {},
-        el("input", { type: "checkbox", id: `q-${q.id}`, checked: on, onchange: (e) => { state.ticks[q.id] = e.target.checked; draw(); } }),
+        el("input", { type: "checkbox", id: `q-${q.id}`, checked: on, onchange: (e) => { ticks()[q.id] = e.target.checked; draw(); } }),
         el("span", {}, q.tag ? el("b", {}, `${tr(q.tag)}: `) : null, tr(q.text), second() ? el("em", { lang: "en" }, say(q, "en")) : null)
       )
     );
@@ -253,7 +268,8 @@
   const matchOf = (a) => (ref.markers.find((k) => k.id === a.marker) || {}).label;
   const matchText = (a) => (a.marker ? ` (${matchOf(a)})` : "");
 
-  const treatmentOn = (a) => isOn({ id: a.id, on: true });
+  // Never ticked for the family: a medicine goes on the page only when they choose it.
+  const treatmentOn = (a) => Boolean(state.ticks[a.id]);
   const lineTitle = (line) => `${t("fdaLines")[line]}: ${t("fdaSubs")[line]}`;
 
   function treatmentGroups() {
@@ -294,7 +310,7 @@
   // The window: one column per line, opened by the button.
   function drawTreatmentCard(a) {
     const src = approvals.sources[a.src];
-    return el("li", { className: treatmentOn(a) ? "" : "off" },
+    return el("li", {},
       el("label", {},
         el("input", { type: "checkbox", id: `t-${a.id}`, checked: treatmentOn(a), onchange: (e) => { state.ticks[a.id] = e.target.checked; draw(); } }),
         el("span", {}, el("b", { lang: "en" }, a.drug), a.marker ? " " : null, a.marker ? el("mark", { lang: "en" }, matchOf(a)) : null)),
@@ -342,7 +358,7 @@
     const parts = [
       el("h3", { className: chosen ? "" : "empty" }, t("fdaTitle")),
       el("div", { className: "aside" },
-        el("p", {}, ready ? put(t("fdaOnPage")[chosen === 1 ? "one" : "many"], { n: chosen }) : t("fdaPick")),
+        el("p", {}, !ready ? t("fdaPick") : chosen ? put(t("fdaOnPage")[chosen === 1 ? "one" : "many"], { n: chosen }) : t("fdaNoneTicked")),
         ready ? treatmentButton("fda-open-sheet", t("fdaButton")) : null)
     ];
     if (!chosen) return parts;
@@ -375,6 +391,7 @@
     list.push({ id: "lines", closed: true, title: t("linesTitle"), questions: built.lines, aside: tr(ref.linesNote), asideSources: ref.linesNote.sources });
     list.push({ id: "family", closed: true, title: t("familyTitle"), questions: built.family, aside: tr(ref.familyNote), asideSources: ref.familyNote.sources });
     list.push({ id: "practical", closed: true, title: t("practicalTitle"), questions: built.practical });
+    shortIds = pickShort(list);
     return { built, list };
   }
 
@@ -405,6 +422,8 @@
     $("count").textContent = count;
     $("see-list").textContent = put(t("seeList"), { n });
     $("example-note").hidden = !state.example;
+    $("length-full").setAttribute("aria-pressed", String(!state.short));
+    $("length-short").setAttribute("aria-pressed", String(state.short));
     drawPrintParts(built);
   }
 
@@ -479,6 +498,9 @@
     $("find-word").placeholder = t("wordHint");
     $("find-word").setAttribute("aria-label", t("wordHint"));
     $("fda-open").textContent = t("fdaButton");
+    $("length").setAttribute("aria-label", t("lengthLabel"));
+    $("length-short").textContent = put(t("lengthShort"), { n: SHORT });
+    $("length-help").textContent = put(t("lengthHelp"), { n: SHORT });
     $("support").replaceChildren(...ref.support.map((s) => el("figure", {},
       el("h3", {}, tr(s.who)), el("blockquote", {}, `“${tr(s.quote)}”`), el("figcaption", {}, tr(s.by)), el("p", {}, tr(s.plain)))));
     $("glossary").replaceChildren(...ref.glossary.map((g) =>
@@ -528,7 +550,7 @@
     if (next === "guide") guidePage.draw();
     if (next === "visit") visit.draw();
     visit.keepAwake(next === "visit");
-    for (const id of ["fda", "doctors"]) if ($(id).open) $(id).close();
+    for (const id of ["fda", "doctors", "share"]) if ($(id).open) $(id).close();
     page = next;
     drawPage();
     scrollTo({ top: page === "report" ? left.report.y : 0, behavior: "instant" });
@@ -598,20 +620,30 @@
     return sections().list.flatMap((s) => s.questions.filter(isOn).map(of(s))).concat(
       state.own.filter((q) => q.on).map((q) => ({ id: q.id, part: t("ownTitle"), text: q.text, english: "" })));
   }
-  const visit = window.RQ_VISIT({ el, $, t, put, questions: visitQuestions, openPage, limits: () => t("limits") });
+  const visit = window.RQ_VISIT({ el, $, t, put, questions: visitQuestions, openPage, limits: () => t("limits"), example: () => state.example });
 
-  // The phone's own share sheet, where the person picks WhatsApp, mail and so on.
-  // Without one, the text is copied. Nothing is sent before the person chooses.
-  async function send(text, said) {
-    $(said).textContent = "";
+  // First the exact text, which the person can change. Then the phone's own share sheet,
+  // where they pick WhatsApp, mail and so on. Without one, the text is copied.
+  // Nothing is sent before the person chooses.
+  function openShare(text) {
+    $("share-text").value = text;
+    $("share-said").textContent = "";
+    $("share-go").textContent = t(navigator.share ? "shareGo" : "shareCopy");
+    $("share").showModal();
+    $("share").scrollTop = $("share-text").scrollTop = 0;
+    $("share-go").focus({ preventScroll: true });
+  }
+
+  async function sendShared() {
+    const text = $("share-text").value;
     if (navigator.share) {
-      try { return await navigator.share({ text }); } catch (problem) { if (problem && problem.name === "AbortError") return; }
+      try { await navigator.share({ text }); return $("share").close(); } catch (problem) { if (problem && problem.name === "AbortError") return; }
     }
     try {
       await navigator.clipboard.writeText(text);
-      $(said).textContent = t("sendCopied");
+      $("share-said").textContent = t("sendCopied");
     } catch {
-      $(said).textContent = t("copyFailed");
+      $("share-said").textContent = t("copyFailed");
     }
   }
 
@@ -653,7 +685,7 @@
   }
 
   function reset(next = {}) {
-    Object.assign(state, { cancer: "", picks: {}, ticks: {}, own: [], times: false, example: false, folds: {}, situation: "", terms: {}, group: "" }, next);
+    Object.assign(state, { cancer: "", picks: {}, ticks: {}, short: false, shortTicks: {}, own: [], times: false, example: false, folds: {}, situation: "", terms: {}, group: "" }, next);
     choosing = !state.cancer;
     clearWord();
     visit.reset();
@@ -687,8 +719,13 @@
 
   $("find-word").addEventListener("input", (e) => { state.word = e.target.value; drawMarkers(); });
   $("see-list").addEventListener("click", () => $("list").scrollIntoView());
-  $("send").addEventListener("click", () => send(asText(), "said"));
-  $("visit-send").addEventListener("click", () => send(visit.asText(), "visit-said"));
+  $("send").addEventListener("click", () => openShare(asText()));
+  $("visit-send").addEventListener("click", () => openShare(visit.asText()));
+  $("share-go").addEventListener("click", sendShared);
+  $("share-close").addEventListener("click", () => $("share").close());
+  $("share").addEventListener("click", (e) => { if (e.target === $("share")) $("share").close(); });
+  $("share").addEventListener("close", () => { $("share-text").value = ""; });
+  for (const [id, on] of [["length-full", false], ["length-short", true]]) $(id).addEventListener("click", () => { state.short = on; state.shortTicks = {}; $("said").textContent = ""; draw(); });
   $("english").addEventListener("change", (e) => { state.english = e.target.checked; draw(); });
   $("fda-open").addEventListener("click", openTreatments);
   $("fda-close").addEventListener("click", () => $("fda").close());

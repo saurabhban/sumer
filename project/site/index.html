@@ -45,7 +45,7 @@
     </div>
     <figure class="picture" aria-hidden="true">
       <div class="slip">
-        <figcaption data-t="pictureCaption">Made-up report</figcaption>
+        <figcaption data-t="pictureCaption">Made-up example, not a real patient’s report</figcaption>
         <p><b>KRAS</b><span data-t="pictureNot">Not detected</span></p>
         <p class="marked"><b>EGFR</b><span data-t="pictureFound">Exon 19 deletion, detected</span></p>
         <p><b>PD-L1</b><span>TPS 60%</span></p>
@@ -70,14 +70,14 @@
     <div id="cancer"></div>
 
     <h2 id="words-in"><span class="num">2</span> <span data-t="pickTitle">Which words are in the report?</span></h2>
-    <p class="note" data-t="pickHelp">Tap each one you can find. Two or three is normal.</p>
+    <p class="note" data-t="pickHelp">Start with any words you recognise. There is no right number. For each gene test, you can then say whether it was found or not.</p>
     <input id="find-word" type="search" maxlength="40" autocomplete="off" spellcheck="false">
     <p class="note small" data-t="typeWarning">Type medical words only. Never names, dates of birth, hospital numbers or phone numbers.</p>
     <div id="markers"></div>
     <div id="picked"></div>
     <button type="button" class="fda-open" id="fda-open"></button>
     <button type="button" class="to-list" id="see-list"></button>
-    <p class="note small" data-t="privacy">The mutations you tick stay on this device. Nothing is saved, and there is no account.</p>
+    <p class="note small" data-t="privacy">What you pick and type stays in this open page. There is no account, and nothing is saved: closing or refreshing the page clears it. It leaves this device only if you send or print it, or search for doctors on Google.</p>
     <div class="actions">
       <button type="button" id="example" class="plain" data-t="example">Show a made-up example</button>
       <button type="button" id="clear" class="plain" data-t="clear">Clear everything</button>
@@ -90,6 +90,11 @@
       <p class="example-note" id="example-note" data-t="exampleNote" hidden>This is a made-up example. Clear it before you make your own list.</p>
       <dl class="print-only blanks" id="print-head"></dl>
       <p class="screen-only" id="count" role="status"></p>
+      <div class="kinds length screen-only" id="length" role="group">
+        <button type="button" id="length-full" data-t="lengthFull">Full list</button>
+        <button type="button" id="length-short"></button>
+      </div>
+      <p class="note small screen-only" id="length-help"></p>
       <div class="quick screen-only">
         <button type="button" id="start-visit" data-open="visit" data-t="visitStart">Use at the appointment</button>
         <button type="button" id="send" class="plain" data-t="send">Send to family</button>
@@ -105,7 +110,7 @@
           <input id="own" type="text" maxlength="300">
           <button type="submit" id="own-add" data-t="ownAdd">Add</button>
         </div>
-        <p class="note small" data-t="typeWarning">Type medical words only. Never names, dates of birth, hospital numbers or phone numbers.</p>
+        <p class="note small" data-t="ownWarning">Write a question for the oncologist. Leave out names, dates of birth, hospital numbers and phone numbers.</p>
       </form>
 
       <div class="print-only" id="print-tail"></div>
@@ -131,13 +136,13 @@
   <h2 id="look-title" data-t="lookTitle">Read up before the appointment</h2>
   <div class="two">
     <div>
-      <h3 data-t="usualTitle">The usual treatment for this cancer</h3>
+      <h3 data-t="usualTitle">Where to read about treatment</h3>
       <ul id="usual"></ul>
       <p id="usual-note"></p>
     </div>
     <div>
-      <h3 data-t="trialsTitle">Clinical trials open now</h3>
-      <p data-t="trialsText">These public registers show which trials are taking people. Note any that look close and ask the oncologist about them.</p>
+      <h3 data-t="trialsTitle">Where to look for clinical trials</h3>
+      <p data-t="trialsText">These public registers show which trials are taking people. Sumer does not check them, and only the trial team can say who can join. Note any that look close and ask the oncologist about them.</p>
       <ul id="trials"></ul>
       <div id="searches"></div>
       <p class="src" data-t="searchPrivacy">This page sends nothing to these sites. What you type there goes to them.</p>
@@ -160,7 +165,7 @@
     <button type="submit" id="find" data-t="findButton">Find doctors</button>
   </form>
   <p class="said" id="find-said" role="status"></p>
-  <p class="note small" id="find-privacy" data-t="findPrivacy">The button sends the place and the type of cancer to Google. The mutations you tick are never sent.</p>
+  <p class="note small" id="find-privacy" data-t="findPrivacy">The button sends the place and the type of cancer to Google. The report words and results you pick are never sent.</p>
 
   <div class="two-ways" id="which" role="group">
     <button type="button" id="to-hospitals"></button>
@@ -185,7 +190,7 @@
 
   <div id="find-out" class="found" hidden>
     <div id="find-list" aria-live="polite"></div>
-    <div><div id="map"></div><p id="map-blocked" class="note" data-t="mapBlocked" hidden></p></div>
+    <div><div id="map"></div><p id="map-blocked" class="note" data-t="mapBlocked" hidden>The map cannot open inside this copy of the page. Use the Google Maps link.</p></div>
   </div>
 
   <div class="why">
@@ -214,6 +219,8 @@
 <main class="visit" id="visit" aria-labelledby="visit-title">
   <h1 id="visit-title" tabindex="-1" data-t="visitTitle">At the appointment</h1>
   <p class="kind" data-t="visitIntro">One question at a time, in large letters. Read it aloud or turn the screen to the doctor. Write the answer, then go on.</p>
+  <p class="note" data-t="visitRecord">Want to record the answers? Ask first: “May I record this on my phone, so the family can hear it later?”</p>
+  <p class="example-note" id="visit-example" data-t="exampleNote" hidden>This is a made-up example. Clear it before you make your own list.</p>
   <div id="visit-card"></div>
   <p class="note" id="visit-warning" data-t="visitWarning">Your notes stay on this page only. Send or print them before you close it.</p>
   <div class="actions">
@@ -252,7 +259,7 @@
   </section>
 
   <section aria-labelledby="treatment-title">
-    <h2 id="treatment-title" data-t="treatmentTitle">Which treatment is it?</h2>
+    <h2 id="treatment-title" data-t="treatmentTitle">What to watch for during treatment</h2>
     <div id="treatment-pick"></div>
     <div id="treatment" aria-live="polite"></div>
   </section>
@@ -272,7 +279,7 @@
     <section aria-labelledby="lines-title"><h2 id="lines-title" data-t="linesTitleHelp">Free help by phone in India</h2><ul id="lines"></ul></section>
   </div>
 
-  <div><p class="note" data-t="guideTruth"></p><p class="review" id="guide-review"></p></div>
+  <div><p class="note" data-t="guideTruth">Written in plain words from cancer institute pages. Your own doctor knows things about this patient that a page cannot. When the two differ, follow your doctor.</p><p class="review" id="guide-review"></p></div>
 </main>
 <div id="home-sheet" class="print-only"></div>
 
@@ -302,12 +309,28 @@
 <dialog id="fda" aria-labelledby="fda-title">
   <div class="fda-top">
     <div>
-      <h2 id="fda-title" data-t="fdaWindow">FDA-approved treatment, line by line</h2>
+      <h2 id="fda-title" data-t="fdaWindow">Medicines approved in the US, to ask about</h2>
       <p id="fda-for"></p>
     </div>
     <button type="button" id="fda-close" data-t="fdaClose">Close</button>
   </div>
   <div id="fda-body"></div>
+</dialog>
+
+<dialog id="share" aria-labelledby="share-title">
+  <div class="fda-top">
+    <div>
+      <h2 id="share-title" data-t="shareTitle">Check what you are sending</h2>
+      <p data-t="shareNote">Only the text below is sent. It is about someone’s health, so change or delete anything you do not want to share.</p>
+    </div>
+    <button type="button" id="share-close" data-t="fdaClose">Close</button>
+  </div>
+  <div id="share-body">
+    <label class="field" for="share-text" data-t="shareText">Text to send</label>
+    <textarea id="share-text" rows="14" spellcheck="false" autocomplete="off"></textarea>
+    <p class="said" id="share-said" role="status"></p>
+    <div class="actions"><button type="button" id="share-go"></button></div>
+  </div>
 </dialog>
 
 <dialog id="doctors" aria-labelledby="doctors-title">

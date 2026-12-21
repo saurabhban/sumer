@@ -185,6 +185,10 @@ dialog::backdrop{background:#04060fd9}
 .fda-top p{margin-top:6px}
 .fda-top button{background:var(--light);color:#1b2f8f;border-color:var(--light);flex:none}
 .fda-top :focus-visible{outline-color:var(--mark)}
+#share-body{padding:20px clamp(16px,2.6vw,32px) 28px;display:grid;gap:12px}
+@media(min-width:481px){#share{width:min(760px,calc(100vw - 32px))}}
+#share-text{font-size:16px;line-height:1.5}
+.length{margin-top:14px}
 #fda-body,#doctors-body{padding:20px clamp(16px,2.6vw,32px) 28px;display:grid;gap:18px}
 .fda-notes{display:grid;gap:8px;max-width:62em}
 .fda-notes .example-note{margin:0}

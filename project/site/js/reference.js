@@ -816,7 +816,7 @@
 
     practicalAsk: [
       { id: "missing", on: true, en: "Have all the tests that matter for this cancer been done, or is something still missing?", hi: "क्या इस कैंसर के लिए ज़रूरी सभी जाँचें हो गई हैं, या कुछ बाकी है?" },
-      { id: "cost", on: true, en: "If a medicine matches the results, can we get it here, and what will it cost?", hi: "अगर नतीजों से मेल खाती कोई दवा है, तो क्या वह यहाँ मिल सकती है, और उसका खर्च कितना होगा?" },
+      { id: "cost", on: true, en: "If a medicine matches the results, can we get it here, what will it cost, and is there a generic, a biosimilar or a patient support programme?", hi: "अगर नतीजों से मेल खाती कोई दवा है, तो क्या वह यहाँ मिल सकती है, उसका खर्च कितना होगा, और क्या कोई जेनेरिक, बायोसिमिलर या मरीज़ों की मदद का प्रोग्राम है?" },
       { id: "cover", on: true, en: "Will insurance or a government scheme cover the tests and treatment?", hi: "क्या बीमा या कोई सरकारी योजना जाँच और इलाज का खर्च उठाएगी?" },
       { id: "effects", on: true, en: "What side effects should we watch for, and who do we call?", hi: "किन साइड इफ़ेक्ट पर ध्यान रखें, और ज़रूरत पड़ने पर किसे फ़ोन करें?" },
       { id: "decide", on: true, en: "How soon do we need to decide?", hi: "हमें कितनी जल्दी फ़ैसला लेना है?" },
