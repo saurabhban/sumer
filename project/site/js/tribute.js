@@ -17,7 +17,7 @@
     photo: "father.jpg",
     letter: [
       { en: "My father was a caring man and a fighter.", hi: "मेरे पिता सबका ख़याल रखने वाले इंसान थे, और एक योद्धा।" },
-      { en: "He died of metastatic colon cancer that had spread to his liver, on 1 November. The end of his life was a hard struggle, and he fought it.", hi: "1 नवंबर को मेटास्टैटिक कोलन कैंसर से उनका निधन हुआ, जो उनके लिवर तक फैल चुका था। जीवन का आख़िरी दौर बहुत कठिन था, और वे उससे लड़ते रहे।" },
+      { en: "He died of metastatic colon cancer that had spread to his liver, on 1 November 2025. The end of his life was a hard struggle, and he fought it.", hi: "1 नवंबर 2025 को मेटास्टैटिक कोलन कैंसर से उनका निधन हुआ, जो उनके लिवर तक फैल चुका था। जीवन का आख़िरी दौर बहुत कठिन था, और वे उससे लड़ते रहे।" },
       { en: "I wish I had known from day one everything I know now. This app exists so your family can start where I wish I could have.", hi: "काश मुझे वह सब पहले दिन से ही पता होता, जो आज मुझे पता है। यह ऐप इसलिए है ताकि आपका परिवार वहीं से शुरुआत कर सके, जहाँ से मैं चाहता था कि मैं कर पाता।" },
       { en: "This app carries his name. It is for every family holding a report they cannot read, looking for the right doctor, or sitting beside someone they love.", hi: "यह ऐप उन्हीं के नाम पर है। यह हर उस परिवार के लिए है जिसके हाथ में ऐसी रिपोर्ट है जो समझ नहीं आती, जो सही डॉक्टर ढूँढ रहा है, या जो अपने किसी प्यारे के पास बैठा है।" },
       { en: "If it makes one hard day a little easier for one family, that is my father, still taking care of people.", hi: "अगर इससे एक भी परिवार का एक मुश्किल दिन थोड़ा आसान हो जाए, तो वह मेरे पिता हैं, जो आज भी लोगों का ख़याल रख रहे हैं।" }
