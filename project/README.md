@@ -2,7 +2,7 @@
 
 For Sumer Kumar Banerjee, from his son.
 
-Turns a cancer report (biopsy, pathology, stains, scans or gene tests) into a list of questions a family can take to their oncologist, and stays with the family after that. English and Hindi. No accounts, no AI, no build step. Works without internet after the first visit. Five pages:
+Turns a cancer report (biopsy, pathology, stains, scans or gene tests) into a list of questions a family can take to their oncologist, and stays with the family after that. English and Hindi. No accounts, no AI, no build step. Works without internet after the first visit. Live at **https://asksumer.xyz**. Five pages:
 
 | Page | What it is | Link |
 |---|---|---|
@@ -60,6 +60,7 @@ The live site runs as a Cloudflare **Worker with static assets**, built from Git
 - Root directory: `project`
 - Deploy command: `npx wrangler deploy`
 - `wrangler.toml` in this folder serves `site` as static assets.
+- Custom domains (Domains & Routes): `asksumer.xyz` and `www.asksumer.xyz`. The domain is registered at GoDaddy, with its nameservers moved to Cloudflare. The link previews in `index.html` use this address, so change them too if the domain ever changes.
 
 The Google doctor list (`functions/api/oncologists.js`) is a Pages Function, so this Worker does not run it: `/api/oncologists` answers 404 and the finder uses its version without a key. To switch it on later, it would need to move into the Worker's own code.
 
